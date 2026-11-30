@@ -1,0 +1,38 @@
+{
+  "device": "carrier-c6-02",
+  "standards": [
+    "BS EN 12830:2018",
+    "IEC 60068-3-5",
+    "IEC 60068-3-6"
+  ],
+  "n_matched_5s_pairs": 13319,
+  "n_steady_steps": 12,
+  "temperature_calibration": {
+    "formula": "T_cal = a_T * T_raw + b_T",
+    "a_T": 1.020549,
+    "b_T": -4.0606,
+    "mean_self_heating_bias_c": 3.5303,
+    "rmse_raw_c": 3.5604,
+    "rmse_cal_c": 0.3396,
+    "max_abs_err_cal_c": 0.6257,
+    "en12830_class_0_5_pass": false,
+    "en12830_class_0_2_pass": false
+  },
+  "humidity_calibration": {
+    "formula": "RH_cal = a_RH * (RH_raw * Psat(T_raw) / Psat(T_cal)) + b_RH",
+    "a_RH": 1.270365,
+    "b_RH": -28.7273,
+    "rmse_raw_pct": 8.6252,
+    "rmse_cal_pct": 0.4397,
+    "hysteresis_25C_60RH_pct": null
+  },
+  "thermal_response_tau": {
+    "T_initial_c": 4.091,
+    "T_final_c": -5.336,
+    "tau63_sec": 915.9,
+    "tau63_min": 15.26,
+    "tau90_fit_min": 35.15,
+    "tau90_empirical_min": 34.3,
+    "en12830_internal_60min_pass": true
+  }
+}

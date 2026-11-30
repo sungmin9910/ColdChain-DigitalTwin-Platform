@@ -33,6 +33,25 @@ def psat_kpa(temp_c: np.ndarray | float) -> np.ndarray | float:
     return 0.61078 * np.exp((17.27 * temp_c) / (temp_c + 237.3))
 
 
+def _read_csv_auto(path: Path) -> pd.DataFrame:
+    last_err: Exception | None = None
+    for enc in ("utf-8-sig", "cp949", "euc-kr", "latin1"):
+        try:
+            return pd.read_csv(path, encoding=enc)
+        except Exception as exc:
+            last_err = exc
+    raise RuntimeError(f"CSV 파일을 읽을 수 없습니다: {path} ({last_err})")
+
+
+def _pick_col(columns: list[str], preferred: str | None, fallbacks: tuple[str, ...]) -> str | None:
+    if preferred and preferred in columns:
+        return preferred
+    for cand in fallbacks:
+        if cand in columns:
+            return cand
+    return None
+
+
 def load_and_resample_chamber(
     chamber_csv: Path,
     time_col: str,
@@ -41,24 +60,32 @@ def load_and_resample_chamber(
     temp_cert_offset: float = 0.0,
     rh_cert_offset: float = 0.0,
 ) -> pd.DataFrame:
-    df = pd.read_csv(chamber_csv)
-    df["dt"] = pd.to_datetime(df[time_col])
+    df = _read_csv_auto(chamber_csv)
+    cols_list = list(df.columns)
+    t_col = _pick_col(cols_list, time_col, ("Local Time", "timestamp", "timestamp_kst", "Time", "time"))
+    temp_c_col = _pick_col(cols_list, temp_col, ("온도(기준)[℃]", "temp_c", "Temp", "Temperature"))
+    rh_c_col = _pick_col(cols_list, rh_col, ("습도(기준)[%]", "rh_pct", "RH", "Humidity"))
+    if not t_col or not temp_c_col:
+        raise ValueError(f"챔버 CSV 필수 컬럼을 찾지 못했습니다. 감지된 컬럼: {cols_list}")
+
+    df["dt"] = pd.to_datetime(df[t_col]).astype("datetime64[ns]")
     df = df.sort_values("dt").set_index("dt")
 
-    cols = {"ref_temp_c": pd.to_numeric(df[temp_col], errors="coerce") + temp_cert_offset}
-    if rh_col and rh_col in df.columns:
-        cols["ref_rh_pct"] = pd.to_numeric(df[rh_col], errors="coerce") + rh_cert_offset
+    cols = {"ref_temp_c": pd.to_numeric(df[temp_c_col], errors="coerce") + temp_cert_offset}
+    if rh_c_col and rh_c_col in df.columns:
+        cols["ref_rh_pct"] = pd.to_numeric(df[rh_c_col], errors="coerce") + rh_cert_offset
     else:
         cols["ref_rh_pct"] = np.nan
 
     ref_df = pd.DataFrame(cols, index=df.index)
     # Resample 1-second chamber reference into 5-second centered mean windows for noise-free pairing
     ref_5s = ref_df.resample("5s").mean().dropna(subset=["ref_temp_c"]).reset_index()
+    ref_5s["dt"] = ref_5s["dt"].astype("datetime64[ns]")
     return ref_5s
 
 
 def load_pod_log(pod_csv: Path, device_filter: str | None = None) -> pd.DataFrame:
-    df = pd.read_csv(pod_csv)
+    df = _read_csv_auto(pod_csv)
     if device_filter and "device" in df.columns:
         df = df[df["device"] == device_filter].copy()
 
@@ -70,7 +97,7 @@ def load_pod_log(pod_csv: Path, device_filter: str | None = None) -> pd.DataFram
     if not time_col:
         raise ValueError("포드 CSV에 유효한 시각 컬럼(timestamp_kst / pc_time_kst)이 없습니다. --boot-kst 로 먼저 복원하세요.")
 
-    df["dt"] = pd.to_datetime(df[time_col])
+    df["dt"] = pd.to_datetime(df[time_col]).astype("datetime64[ns]")
     df["temp_c"] = pd.to_numeric(df["temp_c"], errors="coerce")
     df["rh_pct"] = pd.to_numeric(df["rh_pct"], errors="coerce")
     df["lux"] = pd.to_numeric(df.get("lux", 0.0), errors="coerce")
@@ -103,9 +130,30 @@ def extract_steady_plateaus(
         dur_min = (grp["dt"].iloc[-1] - grp["dt"].iloc[0]).total_seconds() / 60.0
         if dur_min < 25.0:
             continue
-        t_end = grp["dt"].iloc[-1]
+        # Keep only the thermally flat core of the block using 5-min peak-to-peak span (excludes ramp-in and ramp-out)
+        grp_c = grp.copy()
+        t_span = (
+            grp_c["ref_temp_c"].rolling(60, center=True, min_periods=12).max()
+            - grp_c["ref_temp_c"].rolling(60, center=True, min_periods=12).min()
+        ).fillna(99.0)
+        flat = grp_c[t_span <= 0.25]
+        if len(flat) < 20:
+            flat = grp_c
+
+        # For humidity-controlled plateaus (>= 12.5 C), also exclude gentle RH ramps via 5-min RH span
+        nom_t_est = float((flat["ref_temp_c"].mean() / temp_round_step).round() * temp_round_step)
+        if flat["ref_rh_pct"].notna().all() and nom_t_est >= 12.5:
+            rh_span = (
+                flat["ref_rh_pct"].rolling(60, center=True, min_periods=12).max()
+                - flat["ref_rh_pct"].rolling(60, center=True, min_periods=12).min()
+            ).fillna(99.0)
+            flat_rh = flat[rh_span <= 0.55]
+            if len(flat_rh) >= 60:
+                flat = flat_rh
+
+        t_end = flat["dt"].iloc[-1]
         t_start_soak = t_end - pd.Timedelta(minutes=soak_window_min)
-        soak = grp[grp["dt"] >= t_start_soak]
+        soak = flat[(flat["dt"] >= t_start_soak) & (flat["dt"] <= t_end)]
         if len(soak) < 20:
             continue
         # Verify chamber temporal stability (IEC 60068-3-5: std < 0.3 C)
@@ -114,7 +162,8 @@ def extract_steady_plateaus(
 
         step_num += 1
         nom_temp_val = float((soak["ref_temp_c"].mean() / temp_round_step).round() * temp_round_step)
-        rh_controlled = bool(soak["ref_rh_pct"].notna().all() and nom_temp_val >= 12.5)
+        rh_stable = bool(soak["ref_rh_pct"].notna().all() and soak["ref_rh_pct"].std() <= 0.5)
+        rh_controlled = bool(rh_stable and nom_temp_val >= 12.5)
         nom_rh_val = float((soak["ref_rh_pct"].mean() / rh_round_step).round() * rh_round_step) if rh_controlled else np.nan
 
         plateaus.append(
@@ -182,9 +231,11 @@ def save_plots(plat: pd.DataFrame, out_dir: Path, device_id: str) -> Path:
     ax.axhline(-0.5, color="#d9534f", lw=0.8, ls=":")
     ax.plot(plat["ref_temp_mean"], plat["pod_temp_mean"] - plat["ref_temp_mean"], "o-", label="Raw Error (Pod - Ref)")
     ax.plot(plat["ref_temp_mean"], plat["temp_cal"] - plat["ref_temp_mean"], "s-", label="Calibrated Residual")
+    t_min_lbl = int(round(plat["ref_temp_mean"].min()))
+    t_max_lbl = int(round(plat["ref_temp_mean"].max()))
     ax.set_xlabel("Chamber Reference Temperature (°C)")
     ax.set_ylabel("Temperature Error (°C)")
-    ax.set_title(f"{device_id} — Temperature Calibration (0~30°C)")
+    ax.set_title(f"{device_id} — Temperature Calibration ({t_min_lbl}~{t_max_lbl}°C)")
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=8)
 
@@ -219,6 +270,8 @@ def main() -> None:
     parser.add_argument("--cert-temp-offset", type=float, default=0.0, help="KOLAS 성적서 온도 보정치 (°C)")
     parser.add_argument("--cert-rh-offset", type=float, default=0.0, help="KOLAS 성적서 습도 보정치 (%RH)")
     parser.add_argument("--soak-min", type=float, default=15.0, help="각 스텝 종료 직전 평균 구간(분)")
+    parser.add_argument("--start-kst", default=None, help="(선택) 분석 시작 KST 시각 (예: '2026-11-27 13:30:00')")
+    parser.add_argument("--end-kst", default=None, help="(선택) 분석 종료 KST 시각 (예: '2026-11-28 08:10:00')")
     parser.add_argument("--step-start", default=None, help="(선택) tau_90 스텝 시작 시각")
     parser.add_argument("--step-end", default=None, help="(선택) tau_90 스텝 종료 시각")
     parser.add_argument("--lux-ref", type=float, default=None, help="(선택) 기준 조도계 측정값 (lx)")
@@ -243,6 +296,12 @@ def main() -> None:
         direction="nearest",
         tolerance=pd.Timedelta("6s"),
     ).dropna(subset=["ref_temp_c"])
+
+    if args.start_kst:
+        merged = merged[merged["dt"] >= pd.to_datetime(args.start_kst)]
+    if args.end_kst:
+        merged = merged[merged["dt"] <= pd.to_datetime(args.end_kst)]
+    merged = merged.reset_index(drop=True)
 
     if len(merged) < 50:
         raise RuntimeError("포드 로그와 챔버 기준 데이터의 시각이 겹치는 구간이 부족합니다. 시각 동기화를 확인하세요.")

@@ -80,18 +80,26 @@ def reconstruct_timestamps(df: pd.DataFrame, boot_kst_str: str | None) -> pd.Dat
         ]
         return out
 
-    valid_mask = out["epoch_s"] >= 1700000000
-    if valid_mask.any():
-        # Anchor boot epoch from valid NTP/RTC rows so early pre-WiFi rows also get exact timestamps!
-        idx_ref = valid_mask.idxmax()
-        anchor_epoch = float(out.loc[idx_ref, "epoch_s"]) - float(out.loc[idx_ref, "uptime_ms"]) / 1000.0
-        out["reconstructed_epoch_s"] = anchor_epoch + out["uptime_ms"].astype(float) / 1000.0
-        out["timestamp_kst"] = [
-            datetime.fromtimestamp(ep, tz=KST).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
-            for ep in out["reconstructed_epoch_s"]
-        ]
-    else:
-        out["timestamp_kst"] = ""
+    # Detect independent boot sessions whenever uptime_ms resets backwards
+    session_id = (out["uptime_ms"].diff().fillna(0) < 0).cumsum()
+    reconstructed = pd.Series(float("nan"), index=out.index, dtype=float)
+
+    for _, grp in out.groupby(session_id):
+        valid_mask = grp["epoch_s"] >= 1700000000
+        if valid_mask.any():
+            # Use exact NTP/RTC epoch_s where valid, and backfill pre-NTP rows within the same boot session
+            idx_ref = valid_mask.idxmax()
+            anchor_epoch = float(grp.loc[idx_ref, "epoch_s"]) - float(grp.loc[idx_ref, "uptime_ms"]) / 1000.0
+            sess_ep = grp["epoch_s"].astype(float).where(
+                valid_mask, anchor_epoch + grp["uptime_ms"].astype(float) / 1000.0
+            )
+            reconstructed.loc[grp.index] = sess_ep
+
+    out["reconstructed_epoch_s"] = reconstructed
+    out["timestamp_kst"] = [
+        datetime.fromtimestamp(ep, tz=KST).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3] if pd.notna(ep) else ""
+        for ep in out["reconstructed_epoch_s"]
+    ]
     return out
 
 
