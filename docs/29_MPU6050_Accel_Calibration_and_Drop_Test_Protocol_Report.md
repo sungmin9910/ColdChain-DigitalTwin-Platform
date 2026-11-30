@@ -153,6 +153,22 @@ $$a_{\text{cal}, x} = \frac{a_{\text{raw}, x} - 0.03507}{1.00527}, \qquad a_{\te
    - `1각` 낙하 시 지정 코너가 바닥을 수직으로 향하고 박스 대각선 무게중심이 코너 수직 위쪽에 오도록 정렬해 낙하한다.
    - 매 낙하마다 `1초 정지 → 낙하 → 착지 후 5초 정지` 규칙을 준수하고, 완료 후 USB로 추출하여 방향별 3축 합성 `Peak G`, 충격 지속시간(ms), `ΔV`, 축별 성분비($a_x, a_y, a_z$)를 비교 분석한다.
 
+### 5.3 3단계 낙하 높이 설정 기준 (`ISTA 1A / 2A` 및 비포화 대표 높이 확정)
+`ISO 2206`은 박스의 면(1~6)·변·각 번호 체계만 정의하며, 실제 낙하 높이는 **`ISTA 1A / 2A`의 포장 화물 총중량별 기준표**와 **`MPU6050(±16 G)` 비포화 조건**을 함께 고려하여 결정한다.
+
+| 포장 박스 총중량 (kg) | ISTA 1A 낙하 높이 (일반 무결성) | ISTA 2A 낙하 높이 (부분 시뮬레이션) | 사과 박스 적용 예시 |
+| :---: | :---: | :---: | :--- |
+| **0 ~ 10 kg 미만** (`< 21 lb`) | **76 cm** (`760 mm` / `30 in`) | **97 cm** (`970 mm` / `38 in`) | 사과 5 kg 박스 |
+| **10 ~ 19 kg 미만** (`21 ~ < 41 lb`) | **61 cm** (`610 mm` / `24 in`) | **81 cm** (`810 mm` / `32 in`) | 사과 10~15 kg 박스 |
+| **19 ~ 28 kg 미만** (`41 ~ < 61 lb`) | **46 cm** (`460 mm` / `18 in`) | **66 cm** (`660 mm` / `26 in`) | 대형 벌크 박스 |
+| **28 ~ 45 kg 미만** (`61 ~ < 100 lb`) | **31 cm** (`310 mm` / `12 in`) | **51 cm** (`510 mm` / `20 in`) | — |
+| **45 ~ 68 kg** (`100 ~ 150 lb`) | **20 cm** (`200 mm` / `8 in`) | **31 cm** (`310 mm` / `12 in`) | — |
+
+- **실전 대표 높이 확정 절차**:
+  1. 2단계 단품 낙하에서 `20 cm`가 `±16 G` 경계였으므로, 3단계에서는 포장재 감쇠 효과를 확인하기 위해 **`30 cm → 40 cm → 50 cm` (필요 시 ISTA 1A 기준 `61 cm`까지)** 순으로 바닥면(`3면`) 예비 1회 낙하를 수행한다.
+  2. 내부 `MPU6050`의 `Peak G`가 **`10 ~ 14 G` 수준**(최악 방향인 `1각`에서도 `< 15.5 G` 비포화 여유 확보)으로 계측되는 최대 높이를 **대표 높이**로 확정하고, **6면·1각(총 7회) 전체에 동일 높이**를 적용한다.
+  3. 높이 측정은 충돌 바닥면에서 **박스 최하단 지점**(6면은 바닥면, 1각은 지정 `2-3-5` 코너 꼭짓점)까지의 수직 거리로 통일한다.
+
 ---
 
 ## 6. 관련 파일 및 산출물 목록
@@ -166,3 +182,15 @@ $$a_{\text{cal}, x} = \frac{a_{\text{raw}, x} - 0.03507}{1.00527}, \qquad a_{\te
 | 3단계 분석 | `scripts/accel_calibration/step3_generate_paper_plots.py` | 논문용 그래프(`fig1~3`) 및 통계 리포트 생성기 |
 | 현장 매뉴얼 | `scripts/accel_calibration/README_ACCEL_STEP2_LAB_GUIDE.md` | 2단계 연구실 현장 실행 매뉴얼 |
 | 4호차 데이터 | `data/accel_calibration/carrier-c6-04/` | 1단계 파라미터, 2단계 25건 CSV, `paper_outputs/` |
+
+---
+
+## 7. 참고문헌 (References — CrossRef DOI 검증 완료)
+
+| 대응 단계 | 문헌 정보 | 참고 포인트 | DOI 링크 |
+| :---: | :--- | :--- | :--- |
+| **1~3단계 전체 흐름** *(오픈액세스)* | Xu, R., & Li, C. (2015). *Development of the Second Generation Berry Impact Recording Device (BIRD II)*. **Sensors** (MDPI). | MEMS 가속도계 기반 과일 모형 센서 제작 → 정적·낙하 교정(1~2단계) → 수확·포장 라인 충격 실증(3단계) 통합 흐름 벤치마크 | https://doi.org/10.3390/s150203688 |
+| **2~3단계 낙하 검증** *(오픈액세스)* | Praeger, U., Surdilovic, J., Truppel, I., Herold, B., & Geyer, M. (2013). *Comparison of Electronic Fruits for Impact Detection on a Laboratory Scale*. **Sensors** (MDPI). | 전자 과일 센서 간 실험실 낙하 높이별·완충재별 `Peak G` 및 충격 응답 비교 검증 | https://doi.org/10.3390/s130607140 |
+| **사과 모형 센서 원조** | Tennes, B. R., Zapp, H. R., & Marshall, D. E. (1990). *Apple handling impact data acquisition and analysis with an instrumented sphere*. **Journal of Agricultural Engineering Research**. | 사과 모형 충격 센서(Instrumented Sphere)를 활용한 사과 취급·포장 충격 계측 시초 논문 | https://doi.org/10.1016/0021-8634(90)80046-w |
+| **1단계 (6자세 교정)** | Xu, T., Xu, X., Xu, D., & Zhao, H. (2021). *A Novel Calibration Method Using Six Positions for MEMS Triaxial Accelerometer*. **IEEE Transactions on Instrumentation and Measurement**. | 저가형 3축 MEMS 가속도계의 정적 6자세 중력 교정(Bias·Scale 오차 보정) 이론 및 실험 검증 | https://doi.org/10.1109/tim.2020.3026024 |
+| **3단계 (사과 포장 낙하)** | *'Jazz' Apple Impact Bruise Responses to Different Cushioning Materials* (2017). **Transactions of the ASABE**. | 사과 포장 완충재 종류별 낙하 충격 전달과 타박상(Bruise) 발생 관계 정량 실증 | https://doi.org/10.13031/trans.11946 |
