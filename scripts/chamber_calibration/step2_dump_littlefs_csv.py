@@ -80,25 +80,57 @@ def reconstruct_timestamps(df: pd.DataFrame, boot_kst_str: str | None) -> pd.Dat
         ]
         return out
 
-    # Detect independent boot sessions whenever uptime_ms resets backwards
-    session_id = (out["uptime_ms"].diff().fillna(0) < 0).cumsum()
+    # Detect TRUE reboots (uptime_ms drops AND resets near 0, i.e. < 60s).
+    # Mid-run backward jumps where uptime_ms stays >= 60s are ESP32-C6 SYSTIMER glitches
+    # (both uptime_ms and epoch_s jump back together while 5s logging continues seamlessly).
+    up = out["uptime_ms"].to_numpy(dtype=float)
+    ep = out["epoch_s"].to_numpy(dtype=float)
+    n = len(out)
+    boot_id = [0] * n
+    for i in range(1, n):
+        if up[i] < up[i - 1] and up[i] < 60_000.0:
+            boot_id[i] = boot_id[i - 1] + 1
+        else:
+            boot_id[i] = boot_id[i - 1]
+
+    out["_boot_id"] = boot_id
     reconstructed = pd.Series(float("nan"), index=out.index, dtype=float)
 
-    for _, grp in out.groupby(session_id):
-        valid_mask = grp["epoch_s"] >= 1700000000
-        if valid_mask.any():
-            # Use exact NTP/RTC epoch_s where valid, and backfill pre-NTP rows within the same boot session
-            idx_ref = valid_mask.idxmax()
-            anchor_epoch = float(grp.loc[idx_ref, "epoch_s"]) - float(grp.loc[idx_ref, "uptime_ms"]) / 1000.0
-            sess_ep = grp["epoch_s"].astype(float).where(
-                valid_mask, anchor_epoch + grp["uptime_ms"].astype(float) / 1000.0
-            )
-            reconstructed.loc[grp.index] = sess_ep
+    for _, grp in out.groupby("_boot_id"):
+        g_up = grp["uptime_ms"].to_numpy(dtype=float)
+        g_ep = grp["epoch_s"].to_numpy(dtype=float)
+        m = len(grp)
+        has_systimer_glitch = any((g_up[k] < g_up[k - 1]) for k in range(1, m))
 
+        valid_mask = g_ep >= 1700000000
+        if not valid_mask.any():
+            continue
+
+        if not has_systimer_glitch:
+            # Clean session: use exact NTP/RTC epoch_s where valid, backfill pre-NTP rows
+            idx_ref = int(valid_mask.argmax())
+            anchor_epoch = g_ep[idx_ref] - g_up[idx_ref] / 1000.0
+            sess_ep = [
+                g_ep[k] if valid_mask[k] else (anchor_epoch + g_up[k] / 1000.0)
+                for k in range(m)
+            ]
+        else:
+            # Monotonic elapsed-time reconstruction anchored to first valid NTP epoch
+            el = [0.0] * m
+            for k in range(1, m):
+                du = (g_up[k] - g_up[k - 1]) / 1000.0
+                el[k] = el[k - 1] + (du if 0.0 <= du <= 300.0 else 5.0)
+            idx_ref = int(valid_mask.argmax())
+            anchor_epoch = g_ep[idx_ref] - el[idx_ref]
+            sess_ep = [anchor_epoch + el[k] for k in range(m)]
+
+        reconstructed.loc[grp.index] = sess_ep
+
+    out.drop(columns=["_boot_id"], inplace=True)
     out["reconstructed_epoch_s"] = reconstructed
     out["timestamp_kst"] = [
-        datetime.fromtimestamp(ep, tz=KST).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3] if pd.notna(ep) else ""
-        for ep in out["reconstructed_epoch_s"]
+        datetime.fromtimestamp(e, tz=KST).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3] if pd.notna(e) else ""
+        for e in out["reconstructed_epoch_s"]
     ]
     return out
 
