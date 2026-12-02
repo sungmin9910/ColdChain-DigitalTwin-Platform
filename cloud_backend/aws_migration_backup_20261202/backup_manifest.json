@@ -1,0 +1,36 @@
+{
+  "backup_created_at": "2026-12-02 23:08:24",
+  "source_host": "labdb.cn26yq6q0mu6.ap-northeast-2.rds.amazonaws.com",
+  "databases": {
+    "lab225": {
+      "dump_file": "lab225_full_backup.sql",
+      "tables": {
+        "gps_log": 3260,
+        "qr": 92,
+        "sensor_data": 29868,
+        "sensor_logs": 1114,
+        "warehouse_env": 557
+      },
+      "views": [],
+      "size_bytes": 5820357,
+      "sha256": "6643b95e093cd936ff3f921dea7a8b76422f0235dafa5b6a7b882f059b231d72"
+    },
+    "lab225_v2": {
+      "dump_file": "lab225_v2_full_backup.sql",
+      "tables": {
+        "_sync_watermark": 2,
+        "chamber_calibration_logs": 64180,
+        "harvest_lots": 18,
+        "sensor_telemetry": 30757,
+        "shipments": 34,
+        "sorted_lots": 44,
+        "stage_events": 146,
+        "transport_runs": 55,
+        "vehicles": 4
+      },
+      "views": [],
+      "size_bytes": 15992314,
+      "sha256": "b88587a0a86b3386cdae68ed659a19c74796683713f43bd88d5edde27aa1d188"
+    }
+  }
+}

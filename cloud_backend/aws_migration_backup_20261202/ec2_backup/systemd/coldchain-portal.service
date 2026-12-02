@@ -1,0 +1,16 @@
+[Unit]
+Description=ColdChain DigitalTwin 4-in-1 FastAPI Unified Portal
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ColdChain-DigitalTwin-Platform/Final_Experiment/5_Unified_FastAPI_Portal
+ExecStart=/home/ubuntu/ColdChain-DigitalTwin-Platform/Final_Experiment/5_Unified_FastAPI_Portal/.venv/bin/python -m uvicorn app:app --host 0.0.0.0 --port 8080
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
