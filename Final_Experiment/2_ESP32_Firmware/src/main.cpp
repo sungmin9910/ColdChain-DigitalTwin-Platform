@@ -11,7 +11,7 @@
 // --- 보안 설정 분리 ---
 #include "secrets.h"
 
-const char server_addr[] = "labdb.cn26yq6q0mu6.ap-northeast-2.rds.amazonaws.com"; // AWS RDS DNS 엔드포인트
+const char server_addr[] = "labdb.cb6k68io0ax0.ap-southeast-2.rds.amazonaws.com"; // AWS RDS DNS 엔드포인트
 const char server_fallback_ip[] = "15.165.68.30"; // DNS 장애 대비 폴백 IP
 uint16_t db_port = 3306;
 char user[] = "admin";

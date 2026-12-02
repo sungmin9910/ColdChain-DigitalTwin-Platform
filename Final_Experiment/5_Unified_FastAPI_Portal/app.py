@@ -44,7 +44,7 @@ from cloud_backend.supply_chain_spec import (
 # =====================================================================
 # 1. 환경 설정 (정규화 DB lab225_v2 메인 + 물리 스캐너 lab225 브릿지 호환)
 # =====================================================================
-DB_HOST = os.getenv("MYSQL_HOST", "labdb.cn26yq6q0mu6.ap-northeast-2.rds.amazonaws.com")
+DB_HOST = os.getenv("MYSQL_HOST", "labdb.cb6k68io0ax0.ap-southeast-2.rds.amazonaws.com")
 DB_FALLBACK_HOST = "15.165.68.30"
 DB_PORT = int(os.getenv("MYSQL_PORT", 3306))
 DB_USER = os.getenv("MYSQL_USER", "admin")

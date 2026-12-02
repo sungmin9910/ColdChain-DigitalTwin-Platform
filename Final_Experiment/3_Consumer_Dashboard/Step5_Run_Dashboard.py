@@ -586,7 +586,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- DB 설정 (v2 정규화 DB 메인 + v1 스캐너 호환 브릿지) ---
-DB_HOST = os.getenv("DB_HOST", "labdb.cn26yq6q0mu6.ap-northeast-2.rds.amazonaws.com")
+DB_HOST = os.getenv("DB_HOST", "labdb.cb6k68io0ax0.ap-southeast-2.rds.amazonaws.com")
 DB_FALLBACK_HOST = "15.165.68.30"
 DB_USER = "admin"
 DB_PASSWORD = os.getenv("DB_PASSWORD", "12345678")

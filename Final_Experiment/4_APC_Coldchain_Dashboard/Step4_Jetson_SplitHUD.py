@@ -146,7 +146,7 @@ DB_V1_NAME = os.getenv("MYSQL_DATABASE", "lab225")
 def get_mysql_connection(db_name=None):
     target_db = db_name or DB_V2_NAME
     try:
-        host = os.getenv("MYSQL_HOST", "labdb.cn26yq6q0mu6.ap-northeast-2.rds.amazonaws.com")
+        host = os.getenv("MYSQL_HOST", "labdb.cb6k68io0ax0.ap-southeast-2.rds.amazonaws.com")
         port = int(os.getenv("MYSQL_PORT", 3306))
         user = os.getenv("MYSQL_USER", "admin")
         password = os.getenv("MYSQL_PASSWORD", "12345678")

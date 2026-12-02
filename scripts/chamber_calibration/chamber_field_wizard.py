@@ -25,7 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 STEP1_SCRIPT = Path(__file__).resolve().parent / "step1_live_mqtt_and_prep.py"
 STEP2_SCRIPT = Path(__file__).resolve().parent / "step2_dump_littlefs_csv.py"
 
-MYSQL_HOST = os.environ.get("MYSQL_HOST", "labdb.cn26yq6q0mu6.ap-northeast-2.rds.amazonaws.com")
+MYSQL_HOST = os.environ.get("MYSQL_HOST", "labdb.cb6k68io0ax0.ap-southeast-2.rds.amazonaws.com")
 MYSQL_PORT = int(os.environ.get("MYSQL_PORT", 3306))
 MYSQL_USER = os.environ.get("MYSQL_USER", "admin")
 MYSQL_PASSWORD = os.environ.get("MYSQL_PASSWORD", "12345678")
