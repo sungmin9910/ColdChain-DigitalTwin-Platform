@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>시계열 기반 농산물 콜드체인 디지털 트윈 및 다이나믹 QR 통합 플랫폼 - A0 학술 포스터</title>
+<style>
+  @page {
+    size: 841mm 1189mm;
+    margin: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    width: 841mm;
+    height: 1189mm;
+    overflow: hidden;
+    background: #EEF2F7;
+    font-family: "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+    color: #0F172A;
+    line-height: 1.42;
+  }
+
+  /* Exact millimeter Grid: 18(pad) + 20(gaps) + 92 + 192 + 412 + 380 + 75 = 1189mm */
+  .poster {
+    width: 841mm;
+    height: 1189mm;
+    padding: 9mm 12mm;
+    display: grid;
+    grid-template-rows: 92mm 192mm 412mm 380mm 75mm;
+    row-gap: 5mm;
+    background: linear-gradient(180deg, #E8EEF5 0%, #F8FAFC 38%, #E8EEF5 100%);
+  }
+
+  /* ── HEADER (92mm) ──────────────────────────────────────────────────── */
+  .header {
+    background: linear-gradient(125deg, #0B1F36 0%, #103A63 62%, #0E5A7A 100%);
+    border-radius: 4.5mm;
+    padding: 7mm 11mm;
+    color: #FFFFFF;
+    display: grid;
+    grid-template-columns: 1fr 164mm;
+    gap: 10mm;
+    align-items: center;
+    border-bottom: 2.4mm solid #06B6D4;
+    box-shadow: 0 2.5mm 7mm rgba(11, 31, 54, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: "";
+    position: absolute;
+    right: -35mm;
+    top: -40mm;
+    width: 140mm;
+    height: 140mm;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(6,182,212,0.18) 0%, rgba(6,182,212,0) 70%);
+    pointer-events: none;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(6, 182, 212, 0.22);
+    border: 0.45mm solid rgba(103, 232, 249, 0.55);
+    color: #A5F3FC;
+    font-size: 11pt;
+    font-weight: 700;
+    padding: 1.2mm 4.2mm;
+    border-radius: 999px;
+    margin-bottom: 3mm;
+  }
+
+  .header h1 {
+    font-size: 35pt;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.6px;
+    margin-bottom: 2mm;
+    color: #FFFFFF;
+  }
+
+  .header .en-title {
+    font-size: 14.8pt;
+    font-weight: 500;
+    color: #BAE6FD;
+    margin-bottom: 4mm;
+  }
+
+  .header .authors {
+    font-size: 13.8pt;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin-bottom: 0.8mm;
+  }
+
+  .header .affil {
+    font-size: 10.8pt;
+    color: #CBD5E1;
+  }
+
+  .header-right {
+    background: rgba(255, 255, 255, 0.97);
+    color: #0F2942;
+    border-radius: 3.8mm;
+    padding: 4.5mm 5.5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2.3mm;
+    box-shadow: 0 2mm 5mm rgba(0, 0, 0, 0.2);
+    z-index: 2;
+  }
+
+  .header-right-title {
+    font-size: 10.8pt;
+    font-weight: 800;
+    color: #0F2942;
+    border-bottom: 0.45mm solid #E2E8F0;
+    padding-bottom: 1.5mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ts-pill {
+    display: grid;
+    grid-template-columns: 30mm 1fr;
+    align-items: center;
+    gap: 2.5mm;
+    font-size: 9.8pt;
+    background: #F8FAFC;
+    border-left: 1.5mm solid #0284C7;
+    padding: 1.6mm 2.8mm;
+    border-radius: 1.4mm;
+  }
+  .ts-pill.p2 { border-left-color: #059669; }
+  .ts-pill.p3 { border-left-color: #DC2626; }
+  .ts-pill strong { font-size: 10pt; color: #0F2942; }
+  .ts-pill span { color: #334155; font-weight: 600; }
+
+  /* ── CARDS & SECTION HEADERS ────────────────────────────────────────── */
+  .card {
+    background: #FFFFFF;
+    border-radius: 4mm;
+    border: 0.45mm solid #CBD5E1;
+    padding: 5mm 6.5mm;
+    box-shadow: 0 1.4mm 3.8mm rgba(15, 41, 66, 0.05);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 0.85mm solid #0F2942;
+    padding-bottom: 1.8mm;
+    margin-bottom: 3.2mm;
+    flex-shrink: 0;
+  }
+
+  .sec-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 2.8mm;
+  }
+
+  .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 8.5mm;
+    height: 8.5mm;
+    border-radius: 2mm;
+    background: #0F2942;
+    color: #FFFFFF;
+    font-size: 13.5pt;
+    font-weight: 900;
+  }
+  .sec-num.teal { background: #0284C7; }
+  .sec-num.emerald { background: #059669; }
+  .sec-num.violet { background: #6D28D9; }
+
+  .sec-title {
+    font-size: 17pt;
+    font-weight: 900;
+    color: #0F2942;
+    letter-spacing: -0.3px;
+  }
+
+  .sec-sub {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #0284C7;
+    background: #EFF6FF;
+    padding: 0.8mm 3.2mm;
+    border-radius: 999px;
+    border: 0.35mm solid #BFDBFE;
+  }
+
+  /* ── ROW 1: INTRODUCTION + GENERATIVE CONCEPTUAL IMAGE (192mm) ──────── */
+  .row-intro {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 326mm 1fr;
+    gap: 7mm;
+  }
+
+  .intro-text-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .abstract-p {
+    font-size: 11.4pt;
+    color: #1E293B;
+    text-align: justify;
+    line-height: 1.54;
+  }
+
+  .compare-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5mm;
+  }
+
+  .mini-box {
+    border-radius: 2.6mm;
+    padding: 3.2mm 4mm;
+    font-size: 10.2pt;
+    line-height: 1.44;
+  }
+  .mini-box.problem {
+    background: #FEF2F2;
+    border: 0.4mm solid #FECACA;
+    border-top: 1.2mm solid #DC2626;
+  }
+  .mini-box.solution {
+    background: #ECFDF5;
+    border: 0.4mm solid #A7F3D0;
+    border-top: 1.2mm solid #059669;
+  }
+  .mini-box h4 {
+    font-size: 11pt;
+    font-weight: 800;
+    margin-bottom: 1.4mm;
+  }
+  .mini-box.problem h4 { color: #B91C1C; }
+  .mini-box.solution h4 { color: #047857; }
+  .mini-box ul { padding-left: 4.5mm; color: #334155; }
+  .mini-box li { margin-bottom: 0.9mm; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+  }
+
+  .kpi-card {
+    background: #F8FAFC;
+    border: 0.4mm solid #CBD5E1;
+    border-radius: 2.5mm;
+    padding: 2.8mm 2mm;
+    text-align: center;
+  }
+  .kpi-val {
+    font-size: 17.5pt;
+    font-weight: 900;
+    color: #0284C7;
+    line-height: 1.15;
+  }
+  .kpi-val.em { color: #059669; }
+  .kpi-val.cr { color: #DC2626; }
+  .kpi-val.nv { color: #0F2942; }
+  .kpi-lbl {
+    font-size: 8.8pt;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 0.8mm;
+  }
+
+  .hero-visual-wrap {
+    width: 100%;
+    height: 100%;
+    border-radius: 3.2mm;
+    overflow: hidden;
+    border: 0.5mm solid #CBD5E1;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-img-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .hero-img-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .hero-pill {
+    position: absolute;
+    background: rgba(15, 41, 66, 0.9);
+    color: #FFFFFF;
+    font-size: 9.5pt;
+    font-weight: 800;
+    padding: 1.3mm 3.4mm;
+    border-radius: 999px;
+    border: 0.4mm solid rgba(255,255,255,0.65);
+    box-shadow: 0 1.2mm 3mm rgba(0,0,0,0.22);
+    white-space: nowrap;
+  }
+  .hero-pill.p1 { top: 4mm; left: 4.5mm; background: rgba(5, 150, 105, 0.94); }
+  .hero-pill.p2 { bottom: 4.5mm; left: 105mm; background: rgba(2, 132, 199, 0.94); }
+  .hero-pill.p3 { top: 4mm; left: 258mm; background: rgba(15, 41, 66, 0.94); }
+  .hero-pill.p4 { bottom: 4.5mm; right: 4.5mm; background: rgba(109, 40, 217, 0.94); }
+
+  .hero-caption {
+    background: #0F2942;
+    color: #E2E8F0;
+    font-size: 9.4pt;
+    padding: 1.8mm 4.2mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .hero-caption strong { color: #67E8F9; }
+
+  /* ── TWO-COLUMN ROWS (ROW 2: 412mm, ROW 3: 380mm) ───────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 398mm 1fr;
+    gap: 7mm;
+    min-height: 0;
+  }
+
+  .sub-h {
+    font-size: 11.8pt;
+    font-weight: 800;
+    color: #0F2942;
+    margin-bottom: 1.8mm;
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    flex-shrink: 0;
+  }
+  .sub-dot {
+    width: 2.5mm;
+    height: 2.5mm;
+    border-radius: 50%;
+    background: #0284C7;
+    display: inline-block;
+  }
+
+  .methods-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3mm;
+  }
+
+  .svg-box {
+    background: #F8FAFC;
+    border: 0.4mm solid #E2E8F0;
+    border-radius: 2.8mm;
+    padding: 2.5mm 3mm;
+  }
+
+  .hw-grid {
+    display: grid;
+    grid-template-columns: 60mm 60mm 1fr;
+    gap: 3.5mm;
+    align-items: stretch;
+  }
+
+  .cad-card {
+    background: #1E242E;
+    border-radius: 2.6mm;
+    overflow: hidden;
+    border: 0.4mm solid #334155;
+    display: flex;
+    flex-direction: column;
+  }
+  .cad-card img {
+    width: 100%;
+    height: 52mm;
+    object-fit: cover;
+    display: block;
+  }
+  .cad-cap {
+    font-size: 8.6pt;
+    color: #E2E8F0;
+    text-align: center;
+    padding: 1.5mm 2mm;
+    font-weight: 700;
+    background: #0F172A;
+  }
+
+  .spec-list {
+    background: #F8FAFC;
+    border: 0.4mm solid #CBD5E1;
+    border-radius: 2.6mm;
+    padding: 2.5mm 3.8mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 9.7pt;
+  }
+  .spec-item {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 0.3mm dashed #CBD5E1;
+    padding: 1.3mm 0;
+  }
+  .spec-item:last-child { border-bottom: none; }
+  .spec-item b { color: #0F2942; }
+  .spec-item span { color: #334155; font-weight: 600; text-align: right; }
+
+  .lotid-bar {
+    display: grid;
+    grid-template-columns: 5fr 2fr 3fr 6fr;
+    gap: 1.5mm;
+    margin-top: 2mm;
+  }
+  .lot-seg {
+    border-radius: 1.8mm;
+    padding: 1.8mm 2mm;
+    text-align: center;
+    color: #FFFFFF;
+    font-size: 8.8pt;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .lot-seg small { display: block; font-size: 7.8pt; font-weight: 500; opacity: 0.92; }
+
+  .cal-eq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5mm;
+  }
+  .eq-card {
+    background: #F8FAFC;
+    border: 0.4mm solid #CBD5E1;
+    border-left: 1.5mm solid #0284C7;
+    border-radius: 2.5mm;
+    padding: 3mm 3.8mm;
+    font-size: 9.4pt;
+    line-height: 1.44;
+  }
+  .eq-card.green { border-left-color: #059669; }
+  .eq-card h5 { font-size: 10.3pt; font-weight: 800; color: #0F2942; margin-bottom: 1.3mm; }
+  .eq-formula {
+    font-family: "Cambria Math", "Segoe UI", serif;
+    font-size: 9.8pt;
+    font-weight: 700;
+    color: #0369A1;
+    background: #EFF6FF;
+    padding: 1.4mm 2.5mm;
+    border-radius: 1.6mm;
+    margin: 1.5mm 0;
+    text-align: center;
+  }
+  .eq-card.green .eq-formula { color: #065F46; background: #ECFDF5; }
+
+  /* ── FIGURE CONTAINERS (EXACT HEIGHT FIT, ZERO CLIPPING) ────────────── */
+  .stack-col {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3.2mm;
+  }
+
+  .fig-block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fig-frame {
+    border: 0.4mm solid #CBD5E1;
+    border-radius: 2.6mm;
+    overflow: hidden;
+    background: #FFFFFF;
+    padding: 1.5mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fig-frame img {
+    width: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .fig-cap {
+    font-size: 9.2pt;
+    color: #334155;
+    margin-top: 1.5mm;
+    line-height: 1.36;
+  }
+  .fig-cap strong { color: #0F2942; }
+
+  /* ── ROW 3 LEFT: FIELD UI & SUMMARY TABLE ───────────────────────────── */
+  .ui-split {
+    display: grid;
+    grid-template-columns: 158mm 1fr;
+    gap: 4mm;
+    height: 146mm;
+  }
+
+  .ui-preview-box {
+    border: 0.45mm solid #CBD5E1;
+    border-radius: 2.6mm;
+    overflow: hidden;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .ui-preview-box img {
+    width: 100%;
+    height: 124mm;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .ui-preview-cap {
+    background: #F1F5F9;
+    padding: 1.6mm 2.8mm;
+    font-size: 8.6pt;
+    color: #0F2942;
+    font-weight: 800;
+    border-top: 0.35mm solid #CBD5E1;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .field-cards {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3mm;
+    height: 100%;
+  }
+
+  .qr-state-card {
+    background: #F8FAFC;
+    border: 0.4mm solid #CBD5E1;
+    border-radius: 2.6mm;
+    padding: 3mm 3.8mm;
+    font-size: 9.3pt;
+  }
+  .qr-state-card h5 {
+    font-size: 10.2pt;
+    font-weight: 800;
+    color: #0F2942;
+    margin-bottom: 1.8mm;
+  }
+
+  .qr-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.8mm;
+    margin-bottom: 2mm;
+  }
+  .qrb {
+    flex: 1;
+    text-align: center;
+    padding: 1.6mm 1.2mm;
+    border-radius: 1.8mm;
+    font-size: 8.6pt;
+    font-weight: 800;
+  }
+  .qrb.bw { background: #E2E8F0; color: #0F172A; border: 0.4mm solid #64748B; }
+  .qrb.gA { background: #DBEAFE; color: #1D4ED8; border: 0.4mm solid #3B82F6; }
+  .qrb.gB { background: #DCFCE7; color: #15803D; border: 0.4mm solid #22C55E; }
+  .qrb.gC { background: #FEF3C7; color: #B45309; border: 0.4mm solid #F59E0B; }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.0pt;
+    margin-top: 1mm;
+  }
+  .summary-table th {
+    background: #0F2942;
+    color: #FFFFFF;
+    padding: 1.6mm 1.8mm;
+    text-align: center;
+    font-weight: 700;
+  }
+  .summary-table td {
+    border-bottom: 0.35mm solid #E2E8F0;
+    padding: 1.6mm 1.8mm;
+    text-align: center;
+    color: #1E293B;
+  }
+  .summary-table tr:nth-child(even) td { background: #FFFFFF; }
+
+  /* ── ROW 3 RIGHT: DISCUSSION ROADMAP STRIP ──────────────────────────── */
+  .roadmap-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3mm;
+  }
+  .road-card {
+    background: #F8FAFC;
+    border: 0.4mm solid #CBD5E1;
+    border-top: 1.2mm solid #0284C7;
+    border-radius: 2.4mm;
+    padding: 2.6mm 3.2mm;
+    font-size: 8.8pt;
+    line-height: 1.38;
+  }
+  .road-card.r2 { border-top-color: #D97706; }
+  .road-card.r3 { border-top-color: #6D28D9; }
+  .road-card strong { display: block; font-size: 9.5pt; color: #0F2942; margin-bottom: 0.8mm; }
+
+  /* ── FOOTER: CONCLUSION + REFERENCES & ACK (75mm) ───────────────────── */
+  .footer {
+    background: #FFFFFF;
+    border-radius: 4mm;
+    border: 0.45mm solid #CBD5E1;
+    padding: 4.5mm 6.5mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1.4mm 3.8mm rgba(15, 41, 66, 0.05);
+  }
+
+  .conc-grid {
+    display: grid;
+    grid-template-columns: 32mm 1fr 1fr 1fr;
+    gap: 4.2mm;
+    align-items: stretch;
+  }
+
+  .conc-badge {
+    background: linear-gradient(160deg, #0F2942, #0284C7);
+    color: #FFFFFF;
+    border-radius: 2.8mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2.5mm;
+  }
+  .conc-badge .n { font-size: 14pt; font-weight: 900; color: #67E8F9; }
+  .conc-badge .t { font-size: 12.5pt; font-weight: 900; margin-top: 0.4mm; }
+  .conc-badge .e { font-size: 8.2pt; color: #BAE6FD; }
+
+  .conc-item {
+    background: #F8FAFC;
+    border: 0.4mm solid #CBD5E1;
+    border-left: 1.5mm solid #059669;
+    border-radius: 2.4mm;
+    padding: 2.5mm 3.6mm;
+    font-size: 9.6pt;
+    line-height: 1.4;
+  }
+  .conc-item.c2 { border-left-color: #0284C7; }
+  .conc-item.c3 { border-left-color: #6D28D9; }
+  .conc-item strong { display: block; color: #0F2942; font-size: 10.4pt; margin-bottom: 0.8mm; }
+
+  .ref-ack-row {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 8mm;
+    border-top: 0.4mm solid #CBD5E1;
+    padding-top: 2.2mm;
+    font-size: 8.4pt;
+    color: #475569;
+    line-height: 1.38;
+  }
+  .ref-ack-row strong { color: #0F2942; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- ════════════════════ HEADER (92mm) ════════════════════ -->
+  <header class="header">
+    <div>
+      <div class="header-badge">데이터 시각화 기말 학술 포스터 · Agricultural Cold-Chain Time-Series Visualization</div>
+      <h1>시계열 기반 농산물 콜드체인 디지털 트윈 및 다이나믹 QR 통합 플랫폼</h1>
+      <div class="en-title">Time-Series Agricultural Cold-Chain Digital Twin &amp; Dynamic QR Integration Platform for Fresh Produce Quality Monitoring</div>
+      <div class="authors">한성민 (Seong Min Han)¹, 이효은 (Hyoeun Lee)¹, 유동수 (Dong Soo Ryu)¹, 김성민 (Seong Min Kim)¹*</div>
+      <div class="affil">¹전북대학교 생물산업기계공학과 · 농기계·ICT융합연구소 (Dept. of Bioindustrial Machinery Engineering, Jeonbuk National University)</div>
+    </div>
+    <div class="header-right">
+      <div class="header-right-title">
+        <span>3-타임스케일 시계열 시각화 체계</span>
+        <span style="color:#0284C7; font-size:9pt;">RDA PJ017108</span>
+      </div>
+      <div class="ts-pill">
+        <strong>일~주 (Macro)</strong>
+        <span>A00~D10 공급망 분기 · 16자리 LotID</span>
+      </div>
+      <div class="ts-pill p2">
+        <strong>분~시간 (Meso)</strong>
+        <span>22.4h 챔버 교정 · 3.6h 실차 텔레메트리</span>
+      </div>
+      <div class="ts-pill p3">
+        <strong>ms (Micro)</strong>
+        <span>400 Hz 낙하 충격 파형 · IEEE/ASTM 검증</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════════════ ROW 1: INTRODUCTION + GENERATIVE IMAGE (192mm) ════════════════════ -->
+  <section class="card">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-num">1</span>
+        <span class="sec-title">서론 및 연구 개념 (Abstract &amp; Introduction)</span>
+      </div>
+      <span class="sec-sub">Generative Conceptual Visualization · Farm-to-Consumer Continuity</span>
+    </div>
+    <div class="row-intro">
+      <div class="intro-text-box">
+        <p class="abstract-p">
+          국내 신선 농산물(사과 등) 유통은 수확(산지)–APC 선별·저장–콜드체인 운송–판매처로 이어지는 다단계 공정을 거치며,
+          <b>미세 온도 이탈과 하역·운송 중 기계적 충격이 시간 축을 따라 누적되어 품질 저하와 폐기 손실</b>을 유발한다.
+          그러나 기존 정적 QR 코드는 수확 시점의 고정 정보만 제공하여 유통 중 환경 변화의 <b>‘시계열 사각지대(Blind Spot)’</b>를 해결하지 못한다.
+          본 연구는 자체 제작한 <b>사과 모형 IoT 센서 포드(v24)</b>, <b>다이나믹 QR(v3, A00~D10)</b>, <b>클라우드 시계열 디지털 트윈</b>을 통합하여
+          전 주기 환경·충격 이력을 정밀 교정·시각화하고 소비자에게 투명하게 전달하는 통합 플랫폼을 구축·실증하였다.
+        </p>
+
+        <div class="compare-strip">
+          <div class="mini-box problem">
+            <h4>기존 정적 QR의 한계 (AS-IS)</h4>
+            <ul>
+              <li>인쇄 시점 고정 정보 → 유통 중 변화 미반영</li>
+              <li>온도 이탈·충격 시점 및 공간 특정 불가</li>
+              <li>저가 MEMS 센서 자체발열·오프셋 미교정</li>
+            </ul>
+          </div>
+          <div class="mini-box solution">
+            <h4>본 연구 통합 해법 (TO-BE)</h4>
+            <ul>
+              <li>단일 16자리 LotID 기반 단계별 동적 상태 갱신</li>
+              <li>3-타임스케일 시계열·시공간 통합 시각화</li>
+              <li>국제표준 교정 + LittleFS 무손실(0%) 복구</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-val">0.06°C</div>
+            <div class="kpi-lbl">온도 교정 MAE<br>(EN 12830 Class 0.2)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val em">0.35%</div>
+            <div class="kpi-lbl">Magnus 습도 RMSE<br>(15× 정밀도 향상)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val cr">-96.4%</div>
+            <div class="kpi-lbl">MPU6050 6자세<br>정적 오차 저감</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val nv">0.0%</div>
+            <div class="kpi-lbl">통신 단절 시<br>LittleFS 데이터 유실</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual-wrap">
+        <div class="hero-img-stage">
+          <img src="assets/intro_concept_hero.jpg" alt="Agricultural Cold-Chain Digital Twin Conceptual Illustration">
+          <div class="hero-pill p1">① 산지 수확 (A00 · 16자리 LotID)</div>
+          <div class="hero-pill p2">② APC 선별 · 사과 센서 포드 탑재 (B10~B13)</div>
+          <div class="hero-pill p3">③ 클라우드 시계열 디지털 트윈 (온습도·충격·GPS)</div>
+          <div class="hero-pill p4">④ 판매처 · 소비자 다이나믹 QR 조회 (D10)</div>
+        </div>
+        <div class="hero-caption">
+          <span><strong>[생성형 개념도]</strong> 물리 공급망(산지→APC→운송→판매)과 클라우드 시계열 디지털 트윈·다이나믹 QR의 양방향 동기화 구조</span>
+          <span style="color:#94A3B8; font-size:8.6pt;">AI-Generated Conceptual Art + Vector Annotation</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════ ROW 2: METHODS | RESULTS ① (412mm) ════════════════════ -->
+  <div class="two-col">
+    <!-- LEFT: 2. MATERIALS & METHODS -->
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="sec-num teal">2</span>
+          <span class="sec-title">재료 및 방법 (Materials &amp; Methods)</span>
+        </div>
+        <span class="sec-sub">Visual Architecture &amp; Protocol</span>
+      </div>
+
+      <div class="methods-body">
+        <!-- 2-1 -->
+        <div>
+          <div class="sub-h"><span class="sub-dot"></span>2.1 4계층 시계열 디지털 트윈 시스템 아키텍처</div>
+          <div class="svg-box">
+            <svg viewBox="0 0 920 156" style="width:100%; height:64mm; display:block;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7"/>
+                </marker>
+              </defs>
+              <rect x="4" y="6" width="206" height="144" rx="10" fill="#EFF6FF" stroke="#0284C7" stroke-width="2"/>
+              <rect x="4" y="6" width="206" height="29" rx="10" fill="#0284C7"/>
+              <text x="107" y="26" text-anchor="middle" fill="#FFF" font-size="13.5" font-weight="800">L1. Edge Sensing (사과 포드)</text>
+              <text x="16" y="56" fill="#0F2942" font-size="12" font-weight="700">• Beetle ESP32-C6 MCU</text>
+              <text x="16" y="76" fill="#334155" font-size="11.5">• SHT45 (온도·습도) / BH1750</text>
+              <text x="16" y="96" fill="#334155" font-size="11.5">• MPU6050 (400Hz 6축 IMU)</text>
+              <text x="16" y="116" fill="#334155" font-size="11.5">• ATGM336H GPS + QR 스캐너</text>
+              <text x="16" y="137" fill="#0369A1" font-size="11" font-weight="800">• LittleFS 링버퍼 블랙박스 내장</text>
+
+              <line x1="212" y1="78" x2="238" y2="78" stroke="#0284C7" stroke-width="2.6" marker-end="url(#arr)"/>
+
+              <rect x="242" y="6" width="202" height="144" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+              <rect x="242" y="6" width="202" height="29" rx="10" fill="#059669"/>
+              <text x="343" y="26" text-anchor="middle" fill="#FFF" font-size="13.5" font-weight="800">L2. Network &amp; Self-Heal</text>
+              <text x="254" y="56" fill="#0F2942" font-size="12" font-weight="700">• EC2 Mosquitto MQTT</text>
+              <text x="254" y="76" fill="#334155" font-size="11.5">• 5초 주행 / 30초 실내 창고</text>
+              <text x="254" y="96" fill="#334155" font-size="11.5">• Wi-Fi RF 자가복구(Power-Cycle)</text>
+              <text x="254" y="116" fill="#334155" font-size="11.5">• 재연결 시 자동 무손실 백필</text>
+              <text x="254" y="137" fill="#047857" font-size="11" font-weight="800">• 데이터 유실률 0.0% 보장</text>
+
+              <line x1="446" y1="78" x2="472" y2="78" stroke="#0284C7" stroke-width="2.6" marker-end="url(#arr)"/>
+
+              <rect x="476" y="6" width="206" height="144" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+              <rect x="476" y="6" width="206" height="29" rx="10" fill="#D97706"/>
+              <text x="579" y="26" text-anchor="middle" fill="#FFF" font-size="13.5" font-weight="800">L3. Cloud DB &amp; Digital Twin</text>
+              <text x="488" y="56" fill="#0F2942" font-size="12" font-weight="700">• AWS RDS MySQL (24/7)</text>
+              <text x="488" y="76" fill="#334155" font-size="11.5">• 16자리 LotID 단일 키 통합</text>
+              <text x="488" y="96" fill="#334155" font-size="11.5">• 보정 수식 실시간 자동 적용</text>
+              <text x="488" y="116" fill="#334155" font-size="11.5">• 3구간 운송 세션 자동 매핑</text>
+              <text x="488" y="137" fill="#B45309" font-size="11" font-weight="800">• FastAPI 4-in-1 통합 백엔드</text>
+
+              <line x1="684" y1="78" x2="710" y2="78" stroke="#0284C7" stroke-width="2.6" marker-end="url(#arr)"/>
+
+              <rect x="714" y="6" width="202" height="144" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2"/>
+              <rect x="714" y="6" width="202" height="29" rx="10" fill="#6D28D9"/>
+              <text x="815" y="26" text-anchor="middle" fill="#FFF" font-size="13.5" font-weight="800">L4. Visualization &amp; QR UI</text>
+              <text x="726" y="56" fill="#0F2942" font-size="12" font-weight="700">• 관제 시계열·GPS 대시보드</text>
+              <text x="726" y="76" fill="#334155" font-size="11.5">• 1.8G 이상 충격 경보 시각화</text>
+              <text x="726" y="96" fill="#334155" font-size="11.5">• 소비자 다이나믹 QR 웹</text>
+              <text x="726" y="116" fill="#334155" font-size="11.5">• 품목별 과일 도감·이력 조회</text>
+              <text x="726" y="137" fill="#5B21B6" font-size="11" font-weight="800">• 동적 품질·유통기한 확장</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 2-2 -->
+        <div>
+          <div class="sub-h"><span class="sub-dot"></span>2.2 사과 모형 IoT 센서 포드 (v24 Cross-Flow CAD &amp; 하드웨어)</div>
+          <div class="hw-grid">
+            <div class="cad-card">
+              <img src="assets/pod_v24_assembly.png" alt="Apple Sensor Pod v24 Assembly">
+              <div class="cad-cap">v24 사과 하우징 3D 조립체</div>
+            </div>
+            <div class="cad-card">
+              <img src="assets/pod_v24_section.png" alt="SHT45 Cross-Flow Section">
+              <div class="cad-cap">SHT45 외기 관통 격벽 단면</div>
+            </div>
+            <div class="spec-list">
+              <div class="spec-item"><b>외형 규격</b><span>실물 사과 크기 (Ø82mm, PLA)</span></div>
+              <div class="spec-item"><b>열 분리 설계</b><span>SHT45 독립 Cross-Flow 덕트</span></div>
+              <div class="spec-item"><b>MCU / 통신</b><span>ESP32-C6 · Wi-Fi / MQTT</span></div>
+              <div class="spec-item"><b>환경 센서</b><span>SHT45 (±0.1°C) · BH1750</span></div>
+              <div class="spec-item"><b>충격 / 위치</b><span>MPU6050 (±16G, 400Hz) · GPS</span></div>
+              <div class="spec-item"><b>전원 / 저장</b><span>5000mAh 자석배터리 · LittleFS</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-3 -->
+        <div>
+          <div class="sub-h"><span class="sub-dot"></span>2.3 공급망 v3 (A00~D10) 분기 타임라인 및 16자리 LotID 규격</div>
+          <div class="svg-box">
+            <svg viewBox="0 0 920 112" style="width:100%; height:44mm; display:block;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+              <rect x="4" y="14" width="96" height="52" rx="7" fill="#DCFCE7" stroke="#059669" stroke-width="1.8"/>
+              <text x="52" y="36" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">A00 수확</text>
+              <text x="52" y="54" text-anchor="middle" font-size="9.8" fill="#047857">무색 QR 생성</text>
+
+              <line x1="100" y1="40" x2="124" y2="40" stroke="#475569" stroke-width="1.8" marker-end="url(#a2)"/>
+
+              <rect x="128" y="14" width="104" height="52" rx="7" fill="#ECFDF5" stroke="#10B981" stroke-width="1.6" stroke-dasharray="4 2"/>
+              <text x="180" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#065F46">A01→A02</text>
+              <text x="180" y="54" text-anchor="middle" font-size="9.8" fill="#047857">농가창고·출하</text>
+
+              <line x1="232" y1="40" x2="268" y2="40" stroke="#059669" stroke-width="2.2" marker-end="url(#a2)"/>
+              <text x="250" y="32" text-anchor="middle" font-size="9" font-weight="800" fill="#059669">Leg 1</text>
+
+              <rect x="272" y="14" width="102" height="52" rx="7" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+              <text x="323" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#0369A1">B10→B12</text>
+              <text x="323" y="54" text-anchor="middle" font-size="9.8" fill="#0369A1">APC 입고·저장</text>
+
+              <line x1="374" y1="40" x2="398" y2="40" stroke="#475569" stroke-width="1.8" marker-end="url(#a2)"/>
+
+              <rect x="402" y="8" width="118" height="64" rx="8" fill="#0F2942" stroke="#0284C7" stroke-width="2"/>
+              <text x="461" y="31" text-anchor="middle" font-size="12.5" font-weight="900" fill="#67E8F9">B11 APC 선별</text>
+              <text x="461" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">무색 → 유색 QR</text>
+              <text x="461" y="63" text-anchor="middle" font-size="9.2" fill="#BAE6FD">A / B / C 등급 분기</text>
+
+              <line x1="520" y1="40" x2="544" y2="40" stroke="#475569" stroke-width="1.8" marker-end="url(#a2)"/>
+
+              <rect x="548" y="14" width="104" height="52" rx="7" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+              <text x="600" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#1E40AF">B12→B13</text>
+              <text x="600" y="54" text-anchor="middle" font-size="9.8" fill="#1D4ED8">선별후·APC출하</text>
+
+              <line x1="652" y1="40" x2="688" y2="40" stroke="#2563EB" stroke-width="2.2" marker-end="url(#a2)"/>
+              <text x="670" y="32" text-anchor="middle" font-size="9" font-weight="800" fill="#2563EB">Leg 2</text>
+
+              <rect x="692" y="14" width="100" height="52" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+              <text x="742" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#92400E">C10→C11</text>
+              <text x="742" y="54" text-anchor="middle" font-size="9.8" fill="#B45309">유통저장·출하</text>
+
+              <line x1="792" y1="40" x2="824" y2="40" stroke="#7C3AED" stroke-width="2.2" marker-end="url(#a2)"/>
+              <text x="808" y="32" text-anchor="middle" font-size="9" font-weight="800" fill="#7C3AED">Leg 3</text>
+
+              <rect x="828" y="14" width="88" height="52" rx="7" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.8"/>
+              <text x="872" y="36" text-anchor="middle" font-size="12.5" font-weight="800" fill="#5B21B6">D10 판매</text>
+              <text x="872" y="54" text-anchor="middle" font-size="9.8" fill="#6D28D9">소비자 조회</text>
+
+              <line x1="8" y1="90" x2="906" y2="90" stroke="#94A3B8" stroke-width="1.4" marker-end="url(#a2)"/>
+              <text x="458" y="106" text-anchor="middle" font-size="10.4" font-weight="700" fill="#475569">공급망 경과 시간축 (Macro Timeline) · 스캐너 원터치 분기 및 3구간 센서 시계열 자동 귀속</text>
+            </svg>
+
+            <div class="lotid-bar">
+              <div class="lot-seg" style="background:#0F2942;">55632 (5자리)<small>원산지 AreaCode (장수군)</small></div>
+              <div class="lot-seg" style="background:#0284C7;">07 (2)<small>농가 FmID</small></div>
+              <div class="lot-seg" style="background:#059669;">411 (3자리)<small>aT 작물코드 (사과)</small></div>
+              <div class="lot-seg" style="background:#7C3AED;">261122 (6자리)<small>수확일자 YYMMDD → 16자리 LotID</small></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-4 -->
+        <div>
+          <div class="sub-h"><span class="sub-dot"></span>2.4 국제표준 기반 이중 센서 교정 프로토콜</div>
+          <div class="cal-eq-grid">
+            <div class="eq-card">
+              <h5>① 항온항습 챔버 교정 (BS EN 12830 / KOAT)</h5>
+              <div>• 25°C 습도 5스텝(40~80%) + 온도 7스텝(-10~50°C)</div>
+              <div class="eq-formula">RH<sub>Psat</sub> = RH<sub>raw</sub> · P<sub>sat</sub>(T<sub>raw</sub>) / P<sub>sat</sub>(T<sub>cal</sub>)</div>
+              <div>• 하우징 자체발열(+2.1~3.5°C) 제거 및 급랭 τ<sub>90</sub> 검증</div>
+            </div>
+            <div class="eq-card green">
+              <h5>② 가속도 3단계 교정 (IEEE 1293 / ASTM D5276)</h5>
+              <div>• 1단계 ±X/Y/Z 6자세 정적 교정 → 2단계 400Hz 자유낙하</div>
+              <div class="eq-formula">a<sub>cal,i</sub> = (a<sub>raw,i</sub> − b<sub>i</sub>) / s<sub>i</sub> &nbsp; | &nbsp; Peak G ∝ √h</div>
+              <div>• 5~20 cm 비포화 유효 24건 QC (회전 &lt; 250 dps)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 3. RESULTS PART 1 (CHAMBER & 400Hz IMPACT) -->
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="sec-num emerald">3</span>
+          <span class="sec-title">연구 결과 ① — 다중 타임스케일 정밀 교정 실증</span>
+        </div>
+        <span class="sec-sub">Meso (Hours) &amp; Micro (ms) Time-Series</span>
+      </div>
+
+      <div class="stack-col">
+        <div class="fig-block">
+          <div class="fig-frame">
+            <img src="assets/fig1_chamber_timeseries.png" style="height:178mm;" alt="Fig 1 Chamber 12-Step Time-Series Calibration">
+          </div>
+          <div class="fig-cap">
+            <strong>[Fig. 1] 항온항습 챔버 22.4시간 12스텝 시계열 교정 결과 (carrier-c6-03).</strong>
+            사과 하우징 내부 MCU 자체발열(+2.11°C)을 1차 보정식(<code>y = 0.9996x − 2.1382</code>)으로 제거해 0~50°C 평균 오차 <b>0.06°C (EN 12830 Class 0.2)</b>,
+            급랭 열응답시간 <b>τ<sub>90</sub> = 29.3분 (≤ 60분 합격)</b>을 달성하였다. 하단 Magnus P<sub>sat</sub> 물리-통계 결합 보정은 온도 변화 구간 습도 RMSE를 <b>8.74% → 0.35% RH</b>로, 0°C 외삽 오차를 <b>15배 개선</b>하였다.
+          </div>
+        </div>
+
+        <div class="fig-block">
+          <div class="fig-frame">
+            <img src="assets/fig2_impact_400hz_validation.png" style="height:146mm;" alt="Fig 2 400Hz Impact Waveforms and Regression">
+          </div>
+          <div class="fig-cap">
+            <strong>[Fig. 2] 400 Hz 초고속 자유낙하 시계열 충격 파형 및 동적 선형성 검증 (carrier-c6-04).</strong>
+            (A) 낙하 높이(5~20 cm) 증가에 따라 무중력 자유낙하 구간(75~184 ms)과 충돌 피크(3.5~15.1 G)가 ms 해상도로 명확히 포착되었다.
+            (B) IEEE Std 1293 6자세 정적 교정으로 RMSE를 <b>35.85 → 1.28 mg (−96.4%)</b>로 낮춘 후, 동적 <code>Peak G vs √h</code> 선형성 <b>R² = 0.9492</b> 및 반복 변동계수 <b>CV 4.1~6.7%</b> (10~20 cm)를 입증하였다.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ════════════════════ ROW 3: RESULTS ② | DISCUSSION (380mm) ════════════════════ -->
+  <div class="two-col">
+    <!-- LEFT: 3. RESULTS PART 2 -->
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="sec-num emerald">3</span>
+          <span class="sec-title">연구 결과 ② — 실차 시공간 텔레메트리 및 소비자 UI</span>
+        </div>
+        <span class="sec-sub">Field Telemetry &amp; Dynamic QR</span>
+      </div>
+
+      <div class="stack-col">
+        <div class="fig-block">
+          <div class="fig-frame">
+            <img src="assets/fig3_driving_telemetry_spatiotemporal.png" style="height:173mm;" alt="Fig 3 Field Driving Spatio-Temporal Telemetry">
+          </div>
+          <div class="fig-cap">
+            <strong>[Fig. 3] 실제 차량 운송 3시간 39분 시계열 텔레메트리 및 GPS 시공간 충격 매핑 (2026-10-11, 647건).</strong>
+            내부 온도(24.8~32.1°C)·습도(36.6~58.8%)·주행속도(최고 77.7 km/h)·3축 충격(최대 6.88 G)을 시간축으로 동기화하고,
+            우측 GPS 이동 경로(646점) 위에 1.8 G 이상 충격 발생 좌표를 비례 원으로 중첩해 취약 도로 구간을 즉시 식별하였다.
+          </div>
+        </div>
+
+        <div class="ui-split" style="grid-template-columns: 204mm 1fr;">
+          <div class="ui-preview-box">
+            <div style="display:grid; grid-template-columns: 1.18fr 1fr; gap:2mm; padding:1.5mm; height:124mm; background:#F8FAFC;">
+              <img src="assets/dashboard_2026_control.png" style="width:100%; height:100%; object-fit:contain; border:0.3mm solid #CBD5E1; border-radius:1.6mm; background:#FFF;" alt="2026 Control Dashboard">
+              <img src="assets/dashboard_2026_consumer_map.png" style="width:100%; height:100%; object-fit:contain; border:0.3mm solid #CBD5E1; border-radius:1.6mm; background:#FFF;" alt="2026 Consumer Dynamic QR Map">
+            </div>
+            <div class="ui-preview-cap">[Fig. 4] 최신 2026 4-in-1 통합 포털 UI — (좌) 실시간 차량 관제 · (우) 소비자 안심 이력·이동 경로</div>
+          </div>
+          <div class="field-cards">
+            <div class="qr-state-card">
+              <h5>다이나믹 QR 상태 전이 (단일 LotID 추적)</h5>
+              <div class="qr-badges">
+                <div class="qrb bw">무색 QR<br><span style="font-weight:500;">A00~B10</span></div>
+                <span style="font-weight:900; color:#0284C7;">➜</span>
+                <div class="qrb gA">A등급<br><span style="font-weight:500;">특 (청)</span></div>
+                <div class="qrb gB">B등급<br><span style="font-weight:500;">상 (녹)</span></div>
+                <div class="qrb gC">C등급<br><span style="font-weight:500;">보통</span></div>
+              </div>
+              <div style="color:#475569; font-size:8.7pt; line-height:1.38;">
+                APC 선별(<code>B11</code>) 시 동일 로트가 등급별 유색 QR로 자동 분기되며, 3구간 운송·창고 시계열 이력이 소비자 화면에 실시간 반영됨.
+              </div>
+            </div>
+
+            <div class="qr-state-card" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+              <h5>다회차 실차 주행 무손실 복원 검증 요약</h5>
+              <table class="summary-table">
+                <thead>
+                  <tr><th>실증 회차</th><th>레코드(GPS)</th><th>최고속도</th><th>충격(≥1.8G)</th><th>유실률</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><b>10/11 주간</b></td><td>647 (646)</td><td>77.7 km/h</td><td>5회 (6.88G)</td><td><b style="color:#059669;">0.0%</b></td></tr>
+                  <tr><td><b>10/16 02호</b></td><td>484 (277)</td><td>74.0 km/h</td><td>65회 (5.41G)</td><td><b style="color:#059669;">0.0%</b></td></tr>
+                  <tr><td><b>10/18 04호</b></td><td>395 (331)</td><td>73.7 km/h</td><td>17회 (3.01G)</td><td><b style="color:#059669;">0.0%</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 4. DISCUSSION (VISUAL ANALYTICS) -->
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="sec-num violet">4</span>
+          <span class="sec-title">고찰 (Discussion — 정량 효과 &amp; 동적 품질 전망)</span>
+        </div>
+        <span class="sec-sub">Comparative &amp; Predictive Visuals</span>
+      </div>
+
+      <div class="stack-col">
+        <div class="fig-block">
+          <div class="fig-frame">
+            <img src="assets/fig4_discussion_error_and_radar.png" style="height:133mm;" alt="Fig 5 Error Reduction and Radar Comparison">
+          </div>
+          <div class="fig-cap">
+            <strong>[Fig. 5] 계측 교정·무손실 복구의 정량적 효과 및 플랫폼 역량 비교.</strong>
+            (A) 저가형 MEMS 센서라도 물리 기반 교정(Magnus P<sub>sat</sub>, IEEE 1293)과 LittleFS 링버퍼를 결합하면
+            전 항목 오차·유실을 <b>96.0~100.0% 저감</b>할 수 있음을 실증하였다. (B) 기존 정적 QR 대비 시계열 가시성·충격 감지·공정 분기 추적성에서 압도적 우위를 보인다.
+          </div>
+        </div>
+
+        <div class="fig-block">
+          <div class="fig-frame">
+            <img src="assets/fig5_discussion_shelflife_curve.png" style="height:112mm;" alt="Fig 6 Dynamic Shelf-Life Vision Curve">
+          </div>
+          <div class="fig-cap">
+            <strong>[Fig. 6] 시계열 누적 열·충격 이력 기반 동적 잔존유통기한(Dynamic Shelf-Life) 확장 개념 모델.</strong>
+            실측 온도·충격 시계열을 Arrhenius·VPD 품질 감쇠 모델에 연동하면, 운송 중 온도 이탈과 충격 발생 시 유통기한 단축(D+14일+ → D+7.6일)을 조기 예측해
+            <b>우선 출하·동적 가격 조정·폐기 손실 저감</b>으로 직결할 수 있다.
+          </div>
+        </div>
+
+        <div class="roadmap-strip">
+          <div class="road-card">
+            <strong>① 습도 오프셋 교차검증</strong>
+            2·3호기 수증기압은 1.5% 내 일치하나 저습 절편(−27% RH) 원인을 외부 표준계 대조로 확정 후 펌웨어 최종 반영.
+          </div>
+          <div class="road-card r2">
+            <strong>② ISTA 1A 포장 낙하 실증</strong>
+            검증된 400 Hz 포드를 사과 포장 박스에 탑재해 6면·1각 낙하 방향별 충격 전달률 및 타박상 임계치 규명 예정.
+          </div>
+          <div class="road-card r3">
+            <strong>③ 시계열 AI 품질예측 연동</strong>
+            누적 온도·VPD·충격량 시계열을 소비자 다이나믹 QR의 실시간 ‘신선도 잔여일’ 지표로 자동 시각화 확장.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ════════════════════ FOOTER: CONCLUSION + REFERENCES & ACK (75mm) ════════════════════ -->
+  <footer class="footer">
+    <div class="conc-grid">
+      <div class="conc-badge">
+        <span class="n">5</span>
+        <span class="t">결론</span>
+        <span class="e">Conclusion</span>
+      </div>
+      <div class="conc-item">
+        <strong>1. 3-타임스케일 시계열 시각화 통합</strong>
+        공급망(일~주)·환경/주행(분~시간)·충격(400 Hz ms) 이력을 단일 16자리 LotID로 연결해 콜드체인 사각지대를 해소하였다.
+      </div>
+      <div class="conc-item c2">
+        <strong>2. 국제표준 교정 및 무손실 신뢰성 입증</strong>
+        온도 0.06°C, 습도 0.35% RH, 가속도 1.28 mg(−96.4%), 실차 유실률 0.0%를 달성해 저비용 IoT의 학술적 계측 신뢰도를 확보하였다.
+      </div>
+      <div class="conc-item c3">
+        <strong>3. 동적 품질관리·소비자 투명성 확장</strong>
+        다이나믹 QR과 시계열 디지털 트윈 결합으로 유통 주체 의사결정 고도화 및 소비자 신뢰 기반 신선 물류 혁신 가능성을 제시하였다.
+      </div>
+    </div>
+
+    <div class="ref-ack-row">
+      <div>
+        <strong>References:</strong>
+        [1] BS EN 12830:2018 (Temperature recorders for transport/storage of perishable food).
+        [2] IEEE Std 1293 / ISO 16063-16 (Accelerometer calibration).
+        [3] ASTM D5276 &amp; ISTA 1A/2A (Drop test of loaded containers).
+        [4] Han et al. (2025/2026), KSHS Conf. Proc. (Dynamic QR &amp; Digital Twin for Fresh Produce Supply Chain).
+      </div>
+      <div>
+        <strong>Acknowledgement:</strong>
+        본 연구는 농촌진흥청 연구개발사업(과제번호: <b>PJ017108</b>) 및 과학기술정보통신부·한국산업기술진흥협회(KOITA) 계약정원제 지원사업의 연구비 지원으로 수행되었습니다.
+      </div>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
